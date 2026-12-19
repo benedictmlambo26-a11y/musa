@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "musa-mt5-bot"
+version = "0.1.0"
+description = "A local, risk-limited MetaTrader 5 example trading bot"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "MetaTrader5>=5.0.45; platform_system == 'Windows'",
+]
+
+[project.scripts]
+musa = "musa.cli:main"
+musa-desktop = "musa.desktop:main"
+trade-bot = "musa.desktop:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

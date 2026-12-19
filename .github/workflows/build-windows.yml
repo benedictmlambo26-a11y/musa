@@ -1,0 +1,56 @@
+name: Build Trade Bot 1.1 for Windows
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "trade-bot-v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          architecture: x64
+
+      - name: Install app and packager
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install . pyinstaller
+
+      - name: Package desktop executable
+        run: >-
+          pyinstaller --noconfirm --clean --windowed
+          --name TradeBot1.1 --paths src
+          --collect-all MetaTrader5
+          scripts/windows_app.py
+
+      - name: Create distributable archive
+        run: Compress-Archive -Path 'dist/TradeBot1.1/*' -DestinationPath 'dist/TradeBot1.1-windows-x64.zip'
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TradeBot1.1-windows-x64
+          path: dist/TradeBot1.1-windows-x64.zip
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish tagged GitHub release
+        if: startsWith(github.ref, 'refs/tags/trade-bot-v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh release create "$env:GITHUB_REF_NAME"
+          "dist/TradeBot1.1-windows-x64.zip"
+          --title "Trade Bot 1.1 ($env:GITHUB_REF_NAME)"
+          --generate-notes
