@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#101827" />
+    <meta
+      name="description"
+      content="Secure cross-device controls for Trade Bot 1.1."
+    />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <title>Trade Bot 1.1</title>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">METATRADER 5 CONNECTOR</p>
+          <h1>Trade Bot <span>1.1</span></h1>
+        </div>
+        <button id="sign-out" class="quiet hidden" type="button">Sign out</button>
+      </header>
+
+      <section id="setup-warning" class="notice hidden" role="status"></section>
+      <section id="notice" class="notice hidden" role="status"></section>
+
+      <section id="sign-in-card" class="card">
+        <h2>Sign in on this device</h2>
+        <p>Use your verified email to access your paired MT5 connector.</p>
+        <form id="sign-in-form">
+          <label for="email">Email address</label>
+          <input id="email" name="email" type="email" autocomplete="email" required />
+          <button class="primary" type="submit">Send sign-in link</button>
+        </form>
+      </section>
+
+      <section id="dashboard" class="hidden">
+        <section class="card">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">PAIRED CONNECTOR</p>
+              <h2>MT5 device</h2>
+            </div>
+            <button id="refresh" class="quiet" type="button">Refresh</button>
+          </div>
+          <label for="device-list">Choose a Windows connector</label>
+          <select id="device-list"></select>
+          <p id="connector-status" class="muted">No connector selected.</p>
+          <div id="account-summary" class="account-summary"></div>
+        </section>
+
+        <section class="card">
+          <p class="eyebrow">REMOTE CONTROLS</p>
+          <h2>Trading</h2>
+          <p class="muted">
+            Trade commands run on the paired Windows computer. Its MT5 terminal
+            must stay connected.
+          </p>
+          <div class="controls">
+            <button id="scan-once" class="primary" type="button">Scan once</button>
+            <button id="start-auto" class="warning" type="button">
+              Start automatic strategy
+            </button>
+            <button id="stop-auto" class="quiet" type="button">
+              Stop automatic strategy
+            </button>
+            <button id="close-positions" class="danger" type="button">
+              Close bot positions
+            </button>
+          </div>
+          <p class="risk-note">
+            Existing limits: up to 0.5% estimated risk per trade and a 2% daily
+            drawdown stop for new entries. Execution gaps and costs can exceed
+            estimates.
+          </p>
+        </section>
+
+        <section class="card">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">COMMAND AUDIT</p>
+              <h2>Recent activity</h2>
+            </div>
+          </div>
+          <ol id="activity" class="activity"></ol>
+        </section>
+      </section>
+
+      <footer>
+        <p>
+          Remote access is secured by Supabase email authentication and
+          row-level policies. Never share broker passwords or Supabase service
+          keys.
+        </p>
+      </footer>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
