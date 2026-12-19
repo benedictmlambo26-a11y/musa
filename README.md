@@ -3,8 +3,8 @@
 Trade Bot 1.1 is a local desktop app for MetaTrader 5, built on the Musa trading
 engine. It connects to a MetaTrader 5 terminal installed on Windows, scans one
 configured symbol on closed five-minute bars, and can open or close only
-positions carrying its configured magic number. A command-line interface is
-also included.
+positions carrying its configured magic number. An optional Supabase-backed
+PWA lets authenticated devices send commands to a paired Windows connector.
 
 The included EMA-crossover strategy is an example, not investment advice or a
 promise of profit. Trading can lose money. Stop orders do not cap losses during
@@ -22,7 +22,7 @@ From this directory, install Trade Bot 1.1 and its Windows-only MT5 dependency:
 ```powershell
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install -e .
+python -m pip install -e ".[remote]"
 ```
 
 ## Windows executable
@@ -37,6 +37,58 @@ The executable still requires the MetaTrader 5 desktop terminal on the same
 Windows computer. It does not contain account credentials. The build is
 unsigned; Windows SmartScreen may display a warning.
 
+## Cross-device remote access
+
+The PWA can be installed from a browser on Android, iOS, macOS, and Windows.
+Mobile devices are control clients; actual orders still execute through the
+MetaTrader 5 desktop terminal on an always-on Windows computer or Windows VPS.
+The connector will not accept remote automatic-trading commands unless it is
+started with `--allow-remote-auto`; the PWA also asks for confirmation before
+starting automation and before each manual trading command.
+
+To enable remote access:
+
+1. Create a Supabase project and run
+   [`supabase/migrations/20261219210000_remote_trading.sql`](./supabase/migrations/20261219210000_remote_trading.sql)
+   in its SQL editor.
+2. Set the Supabase project's site URL and allowed redirect URL to the deployed
+   PWA address, and enable email authentication. Configure SMTP for reliable
+   sign-in emails.
+3. Add repository Actions variables named `SUPABASE_URL` and
+   `SUPABASE_ANON_KEY` (the public anon/publishable key, never the service-role
+   key). Enable GitHub Pages with **GitHub Actions** as its source. The
+   `Deploy Trade Bot 1.1 PWA` workflow will publish the PWA on a push to `main`;
+   it skips deployment until both variables are configured. Add the published
+   PWA URL to Supabase Auth's site URL and redirect allowlist.
+4. On the Windows MT5 host, set the same project URL and public anon key, then
+   authenticate the connector by email:
+
+   ```powershell
+   $env:SUPABASE_URL = "https://your-project.supabase.co"
+   $env:SUPABASE_ANON_KEY = "your-public-anon-key"
+   .\TradeBotConnector\TradeBotConnector.exe login --email "your-verified-email"
+   .\TradeBotConnector\TradeBotConnector.exe run --allow-remote-auto
+   ```
+
+   Enter the same verified email used to sign into the PWA and the one-time
+   code sent to that email. The connector refresh token is stored in Windows
+   Credential Manager; MT5 passwords are never sent to Supabase. The connector
+   process must remain running for remote commands to execute.
+
+5. Open the published PWA on each phone or computer and sign in with that same
+   verified email. On mobile, use the browser's **Install app** or **Add to
+   Home Screen** option.
+
+The PWA uses Supabase email-link authentication and database row-level security.
+It stores command audit entries and the connected MT5 account number, server,
+balance, equity, and automation state in your Supabase project. Commands expire
+after 60 seconds if the connector does not claim them. Do not put a Supabase
+service-role key or broker credentials in the PWA or repository.
+
+For local PWA development, copy `web/.env.example` to `web/.env.local`, fill in
+the same public Supabase URL and anon key, then run `npm install` and
+`npm run dev` from `web/`.
+
 Set the symbol to one available in the connected broker's Market Watch. Broker
 symbol suffixes (for example, `EURUSD.a`) are common. Launch the desktop UI:
 
@@ -49,7 +101,8 @@ The desktop app has fields to link an account, view account status, run a
 one-time scan, start/stop continuous scanning, and close Musa-tagged positions.
 The password is not saved by Musa. MetaTrader may retain its own terminal
 session; verify the account shown in the app before proceeding. You can also
-use `musa link` and the CLI commands below.
+use `musa link` and the CLI commands below. The PWA sign-in accepts the same
+verified email on every device.
 
 ## Risk controls
 

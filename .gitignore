@@ -4,5 +4,9 @@ __pycache__/
 .venv/
 .musa/
 .pytest_cache/
+node_modules/
+.env
+.env.*
+!.env.example
 build/
 dist/
